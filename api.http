@@ -1,0 +1,315 @@
+###############################################################################
+# Restaurant POS API Testing File
+# Usage: Use with VS Code REST Client extension or JetBrains HTTP Client
+###############################################################################
+
+@baseUrl = https://restaurant-pos-backend-henna.vercel.app/api/v1
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMGYyMzg0ODRiNzE2ZjEyZjEwYTdlNSIsImlhdCI6MTc5NjE1NDY4MiwiZXhwIjoxNzk2MjQxMDgyfQ.TkQ8ysJFYPPZjHsX1MIIo3lfYbJThelu4SfBCjexnfo
+
+###############################################################################
+# AUTHENTICATION
+###############################################################################
+
+### Login
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+
+{
+  "phone": "0902064893",
+  "password": "123456789"
+}
+
+### Signup (Owner creates Cashier)
+POST {{baseUrl}}/users/signup
+Content-Type: application/json
+
+{
+  "restaurantId": "6b0f238384b716f12f10a7dd",
+  "name": "Abebech",
+  "phone": "0902064894",
+  "password": "123456789",
+  "role": "Cashier"
+}
+
+###############################################################################
+# USERS
+###############################################################################
+
+### Get All Users (Protected)
+GET {{baseUrl}}/users
+Authorization: Bearer {{token}}
+
+### Get Single User
+GET {{baseUrl}}/users/USER_ID_HERE
+Authorization: Bearer {{token}}
+
+### Update User (Owner only)
+PATCH {{baseUrl}}/users/USER_ID_HERE
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Updated Name",
+  "phone": "+1987654321"
+}
+
+### Delete User (Owner only)
+DELETE {{baseUrl}}/users/USER_ID_HERE
+Authorization: Bearer {{token}}
+
+###############################################################################
+# CASHIERS (Owner only)
+###############################################################################
+
+### Get All Cashiers
+GET {{baseUrl}}/users/cashiers
+Authorization: Bearer {{token}}
+
+### Get Single Cashier
+GET {{baseUrl}}/users/cashiers/CASHIER_ID_HERE
+Authorization: Bearer {{token}}
+
+### Create Cashier
+POST {{baseUrl}}/users/cashiers
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "New Cashier",
+  "phone": "+1555555555",
+  "password": "password123"
+}
+
+### Update Cashier
+PATCH {{baseUrl}}/users/cashiers/CASHIER_ID_HERE
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Updated Cashier Name"
+}
+
+### Delete Cashier
+DELETE {{baseUrl}}/users/cashiers/CASHIER_ID_HERE
+Authorization: Bearer {{token}}
+
+### Activate Cashier
+PATCH {{baseUrl}}/users/cashiers/CASHIER_ID_HERE/activate
+Authorization: Bearer {{token}}
+
+### Deactivate Cashier
+PATCH {{baseUrl}}/users/cashiers/CASHIER_ID_HERE/deactivate
+Authorization: Bearer {{token}}
+
+### Reset Cashier Password
+PATCH {{baseUrl}}/users/cashiers/CASHIER_ID_HERE/reset-password
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "newPassword": "newPassword123"
+}
+
+###############################################################################
+# RESTAURANTS
+###############################################################################
+
+### Get All Restaurants (Public)
+GET {{baseUrl}}/restaurants
+
+### Get Single Restaurant (Public)
+GET {{baseUrl}}/restaurants/RESTAURANT_ID_HERE
+
+### Register Restaurant (Public)
+POST {{baseUrl}}/restaurants/register
+Content-Type: application/json
+
+{
+  "name": "My Restaurant",
+  "address": "123 Main Street",
+  "phone": "0902064894",
+  "email": "owner@restaurant.com",
+  "ownerName": "Me Alex",
+  "ownerPhone": "0902064893",
+  "ownerPassword": "123456789"
+}
+
+### Update Restaurant (Owner only)
+PATCH {{baseUrl}}/restaurants/RESTAURANT_ID_HERE
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Updated Restaurant Name",
+  "address": "456 New Address"
+}
+
+### Deactivate Restaurant (Owner only)
+PATCH {{baseUrl}}/restaurants/RESTAURANT_ID_HERE/deactivate
+Authorization: Bearer {{token}}
+
+### Activate Restaurant (Owner only)
+PATCH {{baseUrl}}/restaurants/RESTAURANT_ID_HERE/activate
+Authorization: Bearer {{token}}
+
+###############################################################################
+# FOOD ITEMS
+###############################################################################
+
+### Get All Food Items (Protected)
+GET {{baseUrl}}/food-items
+Authorization: Bearer {{token}}
+
+### Get Single Food Item
+GET {{baseUrl}}/food-items/FOOD_ITEM_ID_HERE
+Authorization: Bearer {{token}}
+
+### Create Food Item (Owner only)
+POST {{baseUrl}}/food-items
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Burger Deluxe",
+  "description": "A delicious double cheeseburger with all toppings",
+  "price": 12.99,
+  "category": "Main Course",
+  "restaurantId": "RESTAURANT_ID_HERE"
+}
+
+### Update Food Item (Owner only)
+PATCH {{baseUrl}}/food-items/FOOD_ITEM_ID_HERE
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Updated Burger Name",
+  "price": 14.99
+}
+
+### Delete Food Item (Owner only)
+DELETE {{baseUrl}}/food-items/FOOD_ITEM_ID_HERE
+Authorization: Bearer {{token}}
+
+### Change Food Item Availability (Owner only)
+PATCH {{baseUrl}}/food-items/FOOD_ITEM_ID_HERE/availability
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "isAvailable": false
+}
+
+###############################################################################
+# ORDERS
+###############################################################################
+
+### Get All Orders (Protected)
+GET {{baseUrl}}/orders
+Authorization: Bearer {{token}}
+
+### Get Single Order
+GET {{baseUrl}}/orders/ORDER_ID_HERE
+Authorization: Bearer {{token}}
+
+### Create Order (Cashier only)
+POST {{baseUrl}}/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "restaurantId": "RESTAURANT_ID_HERE",
+  "items": [
+    {
+      "foodItemId": "FOOD_ITEM_ID_HERE",
+      "quantity": 2
+    },
+    {
+      "foodItemId": "FOOD_ITEM_ID_HERE",
+      "quantity": 1
+    }
+  ],
+  "paymentMethod": "Cash",
+  "customerPhone": "+1234567890",
+  "notes": "Extra sauce please"
+}
+
+### Void Order (Owner only)
+PATCH {{baseUrl}}/orders/ORDER_ID_HERE/void
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "voidReason": "Customer requested cancellation"
+}
+
+### Return Order (Owner only)
+PATCH {{baseUrl}}/orders/ORDER_ID_HERE/return
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "returnReason": "Food quality issue",
+  "returnedItems": [
+    {
+      "foodItemId": "FOOD_ITEM_ID_HERE",
+      "quantity": 1
+    }
+  ]
+}
+
+###############################################################################
+# REPORTS (Owner only)
+###############################################################################
+
+### Get Dashboard Summary
+GET {{baseUrl}}/reports/dashboard
+Authorization: Bearer {{token}}
+
+### Get Daily Sales
+GET {{baseUrl}}/reports/daily
+Authorization: Bearer {{token}}
+
+### Get Daily Sales with Date Filter
+GET {{baseUrl}}/reports/daily?date=2024-01-15
+Authorization: Bearer {{token}}
+
+### Get Monthly Sales
+GET {{baseUrl}}/reports/monthly
+Authorization: Bearer {{token}}
+
+### Get Monthly Sales with Filters
+GET {{baseUrl}}/reports/monthly?year=2024&month=1
+Authorization: Bearer {{token}}
+
+### Get Sales by Cashier
+GET {{baseUrl}}/reports/cashiers
+Authorization: Bearer {{token}}
+
+### Get Top Selling Foods
+GET {{baseUrl}}/reports/top-foods
+Authorization: Bearer {{token}}
+
+### Get Least Selling Foods
+GET {{baseUrl}}/reports/least-foods
+Authorization: Bearer {{token}}
+
+### Get Order Statistics
+GET {{baseUrl}}/reports/orders
+Authorization: Bearer {{token}}
+
+### Get Payment Method Report
+GET {{baseUrl}}/reports/payments
+Authorization: Bearer {{token}}
+
+###############################################################################
+# AUDIT LOGS (Owner only)
+###############################################################################
+
+### Get All Audit Logs
+GET {{baseUrl}}/audit-logs
+Authorization: Bearer {{token}}
+
+### Get Single Audit Log
+GET {{baseUrl}}/audit-logs/AUDIT_LOG_ID_HERE
+Authorization: Bearer {{token}}
